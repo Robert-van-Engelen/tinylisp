@@ -719,7 +719,7 @@ L f_clen(L t,L *e) {
 
 #ifdef TIME
 #include <sys/time.h>
-/* ++ new: (time <expr> [n]) display running time of <expr> evaluated n (default n=1) times */
+/* ++ new: (time <expr> [n]) display average running time of <expr> evaluated n (default n=1) times */
 L f_time(L t,L *e) {
  L x = nil; I i,k = let(t) ? (I)num(car(CDR(t))) : 1;
  struct timeval tv0, tv1;

@@ -31,6 +31,7 @@
    {"code",     f_code,    0},
    {"cpos",     f_cpos,    0},
    {"clen",     f_clen,    0},
+   {"getc",     f_getc,    0},
    {"see",      f_see,     0},
    {"get",      f_get,     0},
    {"val",      f_val,     0},
@@ -193,6 +194,12 @@ L f_clen(L t,L *e) {
  I a = 0; L v = gc(evarg(&t,e,&a));
  return T(v) == ATOM ? strlen(A+ord(v)) : 0;
 }
+
+/* (getc)
+   fetch the next character in the input and return the character code or 0 when no input is present */
+void look();
+L f_getc(L t,L *_) { char c; look(); c = see; see = 0; return c; }
+
 /* (see)
    return the code of the current character in the input or 0 when no input is present, use (get) to advance input */
 L f_see(L t,L *e) { return see; }
@@ -206,7 +213,7 @@ L f_get(L t,L *e) { return get(); }
    converts an atom symbol a to a number, throws ERR 7 when invalid */
 L f_val(L t,L *e) {
  I a = 0; L n,x = evarg(&t,e,&a); char *s;
- if (T(x) != ATOM) return err(7,nil);
+ if (T(x) != ATOM) return err(7,x);
  n = strtod(A+ord(x),&s);
  return *s ? err(7,x) : n;
 }
@@ -370,7 +377,7 @@ L f_rplacd(L t,L *e) {
 }
 
 /* (time <expr> [n]) 
-   elapsed running time to evaluate an expression, optionally executed n times to improve measurement accuracy */
+   average elapsed running time to evaluate an expression, executed n times to improve measurement accuracy */
 #include <sys/time.h>
 L f_time(L t,L *e) {
  L x = nil; I i,k = let(t) ? (I)num(car(CDR(t))) : 1;
